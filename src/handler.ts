@@ -673,17 +673,17 @@ export class LoadBalancer extends DurableObject {
 	}
 
 	private adjustProps(schemaPart: any) {
-		if (typeof schemaPart !== 'object' || schemaPart === null) {
-			return;
-		}
-		if (Array.isArray(schemaPart)) {
-			schemaPart.forEach(this.adjustProps);
-		} else {
-			if (schemaPart.type === 'object' && schemaPart.properties && schemaPart.additionalProperties === false) {
-				delete schemaPart.additionalProperties;
-			}
-			Object.values(schemaPart).forEach(this.adjustProps);
-		}
+    	if (typeof schemaPart !== 'object' || schemaPart === null) {
+    	    return;
+   	 }
+    	if (Array.isArray(schemaPart)) {
+        	schemaPart.forEach((item: any) => this.adjustProps(item));
+    	} else {
+        	if (schemaPart.type === 'object' && schemaPart.properties && schemaPart.additionalProperties === false) {
+            	delete schemaPart.additionalProperties;
+        	}
+        	Object.values(schemaPart).forEach((item: any) => this.adjustProps(item));
+    	}
 	}
 
 	private transformTools(req: any) {
@@ -691,7 +691,7 @@ export class LoadBalancer extends DurableObject {
 		if (req.tools) {
 			const funcs = req.tools.filter((tool: any) => tool.type === 'function' && tool.function?.name !== 'googleSearch');
 			if (funcs.length > 0) {
-				funcs.forEach(this.adjustSchema);
+				funcs.forEach((schema: any) => this.adjustSchema(schema));
 				tools = [{ function_declarations: funcs.map((schema: any) => schema.function) }];
 			}
 		}
