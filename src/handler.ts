@@ -574,9 +574,7 @@ export class LoadBalancer extends DurableObject {
 		let system_instruction;
 
 		for (const item of messages) {
-			let system_instruction;
-
-for (const item of messages) {
+			
     switch (item.role) {
         case 'system':
         case 'developer':
