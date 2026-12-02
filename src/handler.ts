@@ -673,18 +673,19 @@ export class LoadBalancer extends DurableObject {
 	}
 
 	private adjustProps(schemaPart: any) {
-    	if (typeof schemaPart !== 'object' || schemaPart === null) {
-    	    return;
-   	 }
-    	if (Array.isArray(schemaPart)) {
-        	schemaPart.forEach((item: any) => this.adjustProps(item));
-    	} else {
-        	if (schemaPart.type === 'object' && schemaPart.properties && schemaPart.additionalProperties === false) {
-            	delete schemaPart.additionalProperties;
-        	}
-        	Object.values(schemaPart).forEach((item: any) => this.adjustProps(item));
-    	}
-	}
+    if (typeof schemaPart !== 'object' || schemaPart === null) {
+        return;
+    }
+
+    if (Array.isArray(schemaPart)) {
+        schemaPart.forEach((item: any) => this.adjustProps(item));
+    } else {
+        // Gemini Schema 不接受 additionalProperties，递归处理时统一删除
+        delete schemaPart.additionalProperties;
+
+        Object.values(schemaPart).forEach((item: any) => this.adjustProps(item));
+    }
+}
 
 	private transformTools(req: any) {
 		let tools, tool_config;
