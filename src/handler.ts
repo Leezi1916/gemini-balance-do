@@ -574,18 +574,22 @@ export class LoadBalancer extends DurableObject {
 		let system_instruction;
 
 		for (const item of messages) {
-			switch (item.role) {
-				case 'system':
-					system_instruction = { parts: await this.transformMsg(item) };
-					continue;
-				case 'assistant':
-					item.role = 'model';
-					break;
-				case 'user':
-					break;
-				default:
-					throw new HttpError(`Unknown message role: "${item.role}"`, 400);
-			}
+			let system_instruction;
+
+for (const item of messages) {
+    switch (item.role) {
+        case 'system':
+        case 'developer':
+            system_instruction = { parts: await this.transformMsg(item) };
+            continue;
+        case 'assistant':
+            item.role = 'model';
+            break;
+        case 'user':
+            break;
+        default:
+            throw new HttpError(`Unknown message role: "${item.role}"`, 400);
+    }
 
 			if (system_instruction) {
 				// 修复：确保 parts 是数组后再调用 some 方法
